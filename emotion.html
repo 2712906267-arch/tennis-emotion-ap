@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情绪评估 - 网球运动员情绪管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .back-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 24px;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+        .header-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .main-content {
+            background: white;
+            border-radius: 25px;
+            padding: 35px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .step {
+            display: none;
+        }
+        .step.active {
+            display: block;
+        }
+        .step-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+        .emotion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+        }
+        .emotion-tag {
+            padding: 15px 20px;
+            border-radius: 15px;
+            background: #f5f5f5;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .emotion-tag:hover {
+            background: #e8e8e8;
+            transform: translateY(-3px);
+        }
+        .emotion-tag.selected {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            border-color: #fa709a;
+        }
+        .emotion-icon {
+            font-size: 28px;
+        }
+        .emotion-label {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .slider-section {
+            margin-top: 20px;
+        }
+        .slider-label {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .emotion-intensity {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fa709a;
+        }
+        .slider {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #f0f0f0;
+            border-radius: 10px;
+            outline: none;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(250, 112, 154, 0.4);
+            transition: all 0.3s;
+        }
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 15px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-next {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(250, 112, 154, 0.4);
+        }
+        .btn-back {
+            background: #f0f0f0;
+            color: #666;
+        }
+        .btn-back:hover {
+            background: #e0e0e0;
+        }
+        .result-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .result-content {
+            font-size: 15px;
+            color: #555;
+            line-height: 1.6;
+        }
+        .saved-emotions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .saved-emotion {
+            padding: 8px 16px;
+            background: rgba(250, 112, 154, 0.2);
+            border-radius: 20px;
+            font-size: 14px;
+            color: #fa709a;
+        }
+        .suggestion-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .suggestion-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            position: relative;
+            padding-left: 25px;
+        }
+        .suggestion-list li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .suggestion-list li:last-child {
+            border-bottom: none;
+        }
+        .save-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 15px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%);
+            color: white;
+            margin-top: 20px;
+        }
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.4);
+        }
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 25px;
+            }
+            .emotion-grid {
+                grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+                gap: 10px;
+            }
+            .emotion-tag {
+                padding: 12px 15px;
+            }
+            .emotion-icon {
+                font-size: 24px;
+            }
+            .emotion-label {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <span class="header-title">情绪评估</span>
+    </div>
+
+    <div class="main-content">
+        <div class="step active" id="step1">
+            <div class="step-title">选择你当前的情绪（可多选）</div>
+            <div class="emotion-grid">
+                <div class="emotion-tag" onclick="toggleEmotion('紧张')"><span class="emotion-icon">😰</span><span class="emotion-label">紧张</span></div>
+                <div class="emotion-tag" onclick="toggleEmotion('焦虑')"><span class="emotion-icon">😫</span><span class="emotion-label">焦虑</span></div>
+                <div class="emotion-tag" onclick="toggleEmotion('兴奋')"><span class="emotion-icon">🤩</span><span class="emotion-label">兴奋</span></div>
+                <div class="emotion-tag" onclick="toggleEmotion('自信')"><span class="emotion-icon">💪</span><span class="emotion-label">自信</span></div>
+                <div class="emotion-tag" onclick="toggleEmotion('疲惫')"><span class="emotion-icon">😴</span><span class="emotion-label">疲惫</span></div>
+                <div class="emotion-tag" onclick="toggleEmotion('愤怒')"><span class="emotion-icon">😤</span><span class="emotion-label">愤怒</span></div>
+                <div class="emotion-tag" onclick="toggleEmotion('失落')"><span class="emotion-icon">😔</span><span class="emotion-label">失落</span></div>
+                <div class="emotion-tag" onclick="toggleEmotion('平静')"><span class="emotion-icon">😌</span><span class="emotion-label">平静</span></div>
+                <div class="emotion-tag" onclick="toggleEmotion('期待')"><span class="emotion-icon">😊</span><span class="emotion-label">期待</span></div>
+                <div class="emotion-tag" onclick="toggleEmotion('压力')"><span class="emotion-icon">😣</span><span class="emotion-label">压力</span></div>
+                <div class="emotion-tag" onclick="toggleEmotion('不安')"><span class="emotion-icon">😱</span><span class="emotion-label">不安</span></div>
+                <div class="emotion-tag" onclick="toggleEmotion('专注')"><span class="emotion-icon">🎯</span><span class="emotion-label">专注</span></div>
+            </div>
+            <div class="btn-container">
+                <button class="btn btn-next" onclick="nextStep()" disabled id="step1Next">下一步</button>
+            </div>
+        </div>
+
+        <div class="step" id="step2">
+            <div class="step-title">评估情绪强度</div>
+            <div id="slidersContainer"></div>
+            <div class="btn-container">
+                <button class="btn btn-back" onclick="prevStep()">返回</button>
+                <button class="btn btn-next" onclick="showResult()">获取建议</button>
+            </div>
+        </div>
+
+        <div class="step" id="step3">
+            <div class="step-title">AI个性化建议</div>
+            <div class="saved-emotions" id="selectedEmotions"></div>
+            <div class="result-card">
+                <div class="result-title">综合分析</div>
+                <div class="result-content" id="analysisResult"></div>
+            </div>
+            <div class="result-card">
+                <div class="result-title">行动建议</div>
+                <ul class="suggestion-list" id="suggestions"></ul>
+            </div>
+            <button class="save-btn" onclick="saveRecord()">保存记录</button>
+            <div class="btn-container" style="margin-top: 15px;">
+                <button class="btn btn-back" onclick="prevStep()">重新评估</button>
+                <button class="btn btn-next" onclick="goBack()">返回首页</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedEmotions = [];
+        let emotionIntensities = {};
+
+        const emotionData = {
+            '紧张': {
+                analysis: '紧张情绪在比赛前是很正常的反应，适度的紧张可以提升专注力。但过度紧张会影响发挥。',
+                suggestions: ['进行3分钟深呼吸练习', '做简单的拉伸运动', '专注于当前的准备工作', '默念积极的自我对话']
+            },
+            '焦虑': {
+                analysis: '焦虑情绪会让你感到不安和担忧，这可能会影响你的决策能力和动作协调性。',
+                suggestions: ['进行冥想放松', '写下你的担忧并分析', '进行轻度运动释放压力', '与教练或队友交流']
+            },
+            '兴奋': {
+                analysis: '兴奋是积极的情绪，可以提升你的能量水平和比赛动力。保持这份热情！',
+                suggestions: ['将兴奋转化为积极的动力', '保持专注，不要过度兴奋', '进行适当的热身运动', '设定明确的比赛目标']
+            },
+            '自信': {
+                analysis: '自信心是成功的关键！相信自己的训练和准备，你已经做好了充分的准备。',
+                suggestions: ['保持积极的心态', '回顾自己的训练成果', '相信自己的技术能力', '专注于比赛过程而非结果']
+            },
+            '疲惫': {
+                analysis: '身体或精神上的疲惫会影响你的反应速度和专注力。需要适当休息和恢复。',
+                suggestions: ['进行短暂的休息', '补充水分和能量', '进行放松按摩', '调整呼吸节奏']
+            },
+            '愤怒': {
+                analysis: '愤怒情绪会影响你的判断力和动作控制，需要及时调节。',
+                suggestions: ['进行深呼吸冷静下来', '暂时离开当前环境', '进行积极的自我调节', '专注于解决问题而非发泄']
+            },
+            '失落': {
+                analysis: '失落情绪可能源于对自己表现的不满或期望未达成。需要重新建立信心。',
+                suggestions: ['回顾自己的进步和成就', '设定小目标逐步达成', '寻求支持和鼓励', '进行积极的心理暗示']
+            },
+            '平静': {
+                analysis: '平静的心态非常宝贵，可以让你更好地专注于比赛和技术动作。',
+                suggestions: ['保持当前的心态', '进行简单的冥想', '专注于呼吸节奏', '准备比赛策略']
+            },
+            '期待': {
+                analysis: '期待是积极的情绪，可以增强你的动力和准备状态。',
+                suggestions: ['将期待转化为准备动力', '制定详细的比赛计划', '想象成功的场景', '保持适度的兴奋']
+            },
+            '压力': {
+                analysis: '压力是比赛的一部分，关键在于如何应对和转化。',
+                suggestions: ['分解压力为小目标', '进行放松训练', '专注于可控的因素', '保持积极的自我对话']
+            },
+            '不安': {
+                analysis: '不安感会影响你的稳定性和信心，需要通过积极的方式缓解。',
+                suggestions: ['进行正念练习', '专注于当下', '进行渐进式肌肉放松', '与信任的人交流']
+            },
+            '专注': {
+                analysis: '高度专注是比赛成功的关键！保持这份状态。',
+                suggestions: ['保持当前的专注状态', '进行视觉化训练', '设定明确的注意力焦点', '避免外界干扰']
+            }
+        };
+
+        function toggleEmotion(emotion) {
+            const index = selectedEmotions.indexOf(emotion);
+            const tags = document.querySelectorAll('.emotion-tag');
+            let tag = null;
+            tags.forEach(t => {
+                if (t.textContent.includes(emotion)) {
+                    tag = t;
+                }
+            });
+            
+            if (index > -1) {
+                selectedEmotions.splice(index, 1);
+                tag.classList.remove('selected');
+                delete emotionIntensities[emotion];
+            } else {
+                selectedEmotions.push(emotion);
+                tag.classList.add('selected');
+                emotionIntensities[emotion] = 50;
+            }
+            
+            document.getElementById('step1Next').disabled = selectedEmotions.length === 0;
+        }
+
+        function updateIntensity(emotion) {
+            const slider = document.getElementById(`slider-${emotion}`);
+            const value = document.getElementById(`value-${emotion}`);
+            emotionIntensities[emotion] = parseInt(slider.value);
+            value.textContent = slider.value;
+        }
+
+        function nextStep() {
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+            renderSliders();
+        }
+
+        function renderSliders() {
+            const container = document.getElementById('slidersContainer');
+            container.innerHTML = '';
+            
+            selectedEmotions.forEach(emotion => {
+                const sliderSection = document.createElement('div');
+                sliderSection.className = 'slider-section';
+                sliderSection.innerHTML = `
+                    <div class="slider-label" style="margin-top: 20px;">
+                        <span>${emotion}</span>
+                        <span class="emotion-intensity" id="value-${emotion}">${emotionIntensities[emotion] || 50}</span>
+                    </div>
+                    <input type="range" min="1" max="100" value="${emotionIntensities[emotion] || 50}" 
+                           class="slider" id="slider-${emotion}" oninput="updateIntensity('${emotion}')">
+                    <div class="slider-label">
+                        <span>1 - 轻微</span>
+                        <span>100 - 强烈</span>
+                    </div>
+                `;
+                container.appendChild(sliderSection);
+            });
+        }
+
+        function prevStep() {
+            if (document.getElementById('step3').classList.contains('active')) {
+                document.getElementById('step3').classList.remove('active');
+                document.getElementById('step2').classList.add('active');
+            } else {
+                document.getElementById('step2').classList.remove('active');
+                document.getElementById('step1').classList.add('active');
+            }
+        }
+
+        function showResult() {
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.add('active');
+            
+            displaySelectedEmotions();
+            generateAIAdvice();
+        }
+
+        function displaySelectedEmotions() {
+            const container = document.getElementById('selectedEmotions');
+            container.innerHTML = '';
+            selectedEmotions.forEach(emotion => {
+                const tag = document.createElement('span');
+                tag.className = 'saved-emotion';
+                tag.textContent = `${emotion} (${emotionIntensities[emotion] || 50})`;
+                container.appendChild(tag);
+            });
+        }
+
+        function generateAIAdvice() {
+            let analysis = '';
+            let allSuggestions = [];
+            let hasHighIntensity = false;
+            let hasLowIntensity = false;
+            
+            selectedEmotions.forEach((emotion, index) => {
+                const intensity = emotionIntensities[emotion] || 50;
+                if (emotionData[emotion]) {
+                    if (index > 0) analysis += '<br><br>';
+                    analysis += `<strong>${emotion} (强度: ${intensity})：</strong>${emotionData[emotion].analysis}`;
+                    allSuggestions = [...allSuggestions, ...emotionData[emotion].suggestions];
+                    
+                    if (intensity > 70) hasHighIntensity = true;
+                    if (intensity < 30) hasLowIntensity = true;
+                }
+            });
+            
+            if (hasHighIntensity) {
+                analysis += '<br><br><strong>部分情绪强度较高：</strong>建议增加放松练习的时间，确保在比赛前达到最佳状态。';
+                allSuggestions.push('增加放松训练时间');
+                allSuggestions.push('进行更长时间的呼吸练习');
+            } else if (hasLowIntensity) {
+                analysis += '<br><br><strong>部分情绪强度较低：</strong>可以适当增加热身强度，提升比赛状态。';
+                allSuggestions.push('增加热身运动强度');
+                allSuggestions.push('进行积极的心理准备');
+            }
+            
+            document.getElementById('analysisResult').innerHTML = analysis;
+            
+            const suggestionsList = document.getElementById('suggestions');
+            suggestionsList.innerHTML = '';
+            [...new Set(allSuggestions)].slice(0, 6).forEach(suggestion => {
+                const li = document.createElement('li');
+                li.textContent = suggestion;
+                suggestionsList.appendChild(li);
+            });
+        }
+
+        function saveRecord() {
+            const record = {
+                date: new Date().toISOString(),
+                emotions: selectedEmotions,
+                intensities: emotionIntensities
+            };
+            
+            const records = JSON.parse(localStorage.getItem('emotionRecords') || '[]');
+            records.push(record);
+            localStorage.setItem('emotionRecords', JSON.stringify(records));
+            
+            alert('记录已保存！');
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

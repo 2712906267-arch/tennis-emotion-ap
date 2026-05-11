@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网球运动员情绪管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .logo img {
+            width: 80px;
+            height: 80px;
+        }
+        .logo-text {
+            font-size: 40px;
+            color: white;
+            font-weight: bold;
+        }
+        h1 {
+            color: white;
+            font-size: 28px;
+            margin-bottom: 40px;
+            text-align: center;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 900px;
+            width: 100%;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .card-title {
+            color: #333;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .card-desc {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .card.breath {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        .card.breath .card-title, .card.breath .card-desc {
+            color: white;
+        }
+        .card.emotion {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        .card.emotion .card-title, .card.emotion .card-desc {
+            color: white;
+        }
+        .card.chat {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 22px;
+            }
+            .card-container {
+                grid-template-columns: 1fr;
+            }
+            .card {
+                min-height: 180px;
+            }
+            .user-info {
+                position: static;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="logo">
+        <span class="logo-text">🎾</span>
+    </div>
+    <h1>网球运动员情绪管理系统</h1>
+    
+    <div class="card-container">
+        <div class="card breath" onclick="goToBreath()">
+            <div class="card-icon">💨</div>
+            <div class="card-title">呼吸引导</div>
+            <div class="card-desc">跟随圆圈进行深呼吸，缓解赛前紧张情绪</div>
+        </div>
+        
+        <div class="card emotion" onclick="goToEmotion()">
+            <div class="card-icon">🎯</div>
+            <div class="card-title">情绪评估</div>
+            <div class="card-desc">选择当前情绪，获取个性化建议和指导</div>
+        </div>
+        
+        <div class="card chat" onclick="goToChat()">
+            <div class="card-icon">💬</div>
+            <div class="card-title">AI疏导</div>
+            <div class="card-desc">与AI聊天，获得专业的情绪疏导</div>
+        </div>
+    </div>
+
+    <script>
+        function goToBreath() {
+            window.location.href = 'breath.html';
+        }
+        function goToEmotion() {
+            window.location.href = 'emotion.html';
+        }
+        function goToChat() {
+            window.location.href = 'chat.html';
+        }
+    </script>
+</body>
+</html>

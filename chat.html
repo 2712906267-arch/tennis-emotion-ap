@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI情绪疏导 - 网球运动员情绪管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            padding: 20px;
+            background: rgba(0,0,0,0.1);
+        }
+        .back-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 24px;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+        .header-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 20px;
+        }
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-bottom: 20px;
+        }
+        .message {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.ai {
+            background: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .message.user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        .message-avatar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .avatar.ai {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+        .avatar.user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .avatar-name {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+        .message.user .avatar-name {
+            color: rgba(255,255,255,0.8);
+        }
+        .message-content {
+            font-size: 15px;
+        }
+        .message.ai .message-content {
+            color: #333;
+        }
+        .input-area {
+            background: white;
+            border-radius: 25px;
+            padding: 10px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+        .input-field {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 12px 20px;
+            font-size: 15px;
+            background: transparent;
+        }
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #999;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes typing {
+            0%, 80%, 100% { opacity: 0.2; }
+            40% { opacity: 1; }
+        }
+        .welcome-message {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 20px;
+        }
+        .welcome-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .welcome-desc {
+            font-size: 14px;
+            color: #666;
+        }
+        @media (max-width: 768px) {
+            .message {
+                max-width: 90%;
+            }
+            .input-area {
+                padding: 8px;
+            }
+            .input-field {
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <span class="header-title">AI情绪疏导</span>
+    </div>
+
+    <div class="chat-container">
+        <div class="messages" id="messages">
+            <div class="welcome-message">
+                <div class="welcome-title">💬 网球心理助手</div>
+                <div class="welcome-desc">无论何时，我都在这里倾听你的心声。告诉我你现在的感受，我会给你专业的建议和支持。</div>
+            </div>
+            <div class="message ai">
+                <div class="message-avatar">
+                    <div class="avatar ai">🤖</div>
+                    <span class="avatar-name">网球心理助手</span>
+                </div>
+                <div class="message-content">你好！我是你的专属网球心理助手。无论是赛前紧张、比赛压力，还是训练中的困扰，都可以和我聊聊。</div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" class="input-field" id="userInput" placeholder="输入你想说的话..." onkeyup="handleKeyPress(event)">
+            <button class="send-btn" onclick="sendMessage()">→</button>
+        </div>
+    </div>
+
+    <script>
+        const aiResponses = [
+            '我理解你的感受，网球运动员在高压环境下确实会有各种情绪波动。你愿意和我详细说说吗？',
+            '谢谢你愿意分享。这种情绪很常见，很多优秀的运动员都会经历。关键是如何有效地管理它。',
+            '深呼吸，让自己平静下来。记住，你已经为此付出了很多努力，相信自己的能力。',
+            '把注意力集中在你能控制的事情上，比如你的技术动作、呼吸节奏和比赛策略。',
+            '紧张和兴奋有时只是一线之隔。试着把紧张转化为积极的能量，相信你的训练成果。',
+            '你不是一个人在战斗。你的教练、队友都在支持你。相信团队的力量。',
+            '每一次挑战都是成长的机会。无论结果如何，你都在变得更强大。',
+            '有时候，暂时离开场地，做一些简单的拉伸或散步，可以帮助你重新找回状态。',
+            '记住，网球是一项需要耐心和毅力的运动。保持积极的心态，一步一步来。',
+            '你已经经历过无数次类似的情况，每一次你都挺过来了。这次也一样！',
+            '把比赛看作是展示自己的机会，而不是证明自己的压力。享受比赛的过程！',
+            '无论发生什么，你的价值不取决于一次比赛的结果。你是一名优秀的运动员！'
+        ];
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            const messagesDiv = document.getElementById('messages');
+            
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user';
+            userMessage.innerHTML = `
+                <div class="message-avatar">
+                    <div class="avatar user">U</div>
+                    <span class="avatar-name">你</span>
+                </div>
+                <div class="message-content">${message}</div>
+            `;
+            messagesDiv.appendChild(userMessage);
+            
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            setTimeout(() => {
+                const typingIndicator = document.createElement('div');
+                typingIndicator.className = 'message ai';
+                typingIndicator.innerHTML = `
+                    <div class="message-avatar">
+                        <div class="avatar ai">🤖</div>
+                        <span class="avatar-name">网球心理助手</span>
+                    </div>
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                `;
+                messagesDiv.appendChild(typingIndicator);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                
+                setTimeout(() => {
+                    messagesDiv.removeChild(typingIndicator);
+                    
+                    const aiMessage = document.createElement('div');
+                    aiMessage.className = 'message ai';
+                    const response = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+                    aiMessage.innerHTML = `
+                        <div class="message-avatar">
+                            <div class="avatar ai">🤖</div>
+                            <span class="avatar-name">网球心理助手</span>
+                        </div>
+                        <div class="message-content">${response}</div>
+                    `;
+                    messagesDiv.appendChild(aiMessage);
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                }, 1500);
+            }, 500);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
